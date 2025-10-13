@@ -1,43 +1,66 @@
+
 trigger:
-- main 
+  branches:
+    include:
+      - master
+
+pr:
+  branches:
+    include:
+      - master
+
+resources:
+  repositories:
+    - repository: WebApiRepo
+      type: git
+      name: Nordloco/NordloSolar
+      ref: master
 
 pool:
   vmImage: 'ubuntu-latest'
 
 variables:
   buildConfiguration: 'Release'
-  apiProject: 'NordloSolar.WebApi/NordloSolar.WebApi.csproj'
-  outputDir: '$(Build.ArtifactStagingDirectory)/publish'
+  solution: 'NordloSolar/NordloSolar.sln'
+  project: 'NordloSolar/NordloSolar.WebApi/NordloSolar.WebApi.csproj'
+  publishDir: '$(Build.ArtifactStagingDirectory)/publish'
 
 steps:
-- task: UseDotNet@2
-  inputs:
-    packageType: 'sdk'
-    version: '8.x'
-    installationPath: $(Agent.ToolsDirectory)/dotnet
+  - checkout: self
 
-- checkout: self
+  - checkout: WebApiRepo
+    path: s/NordloSolar  
 
-- task: DotNetCoreCLI@2
-  inputs:
-    command: 'restore'
-    projects: '$(apiProject)'
+  - task: UseDotNet@2
+    displayName: 'Install .NET 8 SDK'
+    inputs:
+      packageType: 'sdk'
+      version: '8.0.x'
 
-- task: DotNetCoreCLI@2
-  inputs:
-    command: 'build'
-    projects: '$(apiProject)'
-    arguments: '--configuration $(buildConfiguration)'
+  - task: DotNetCoreCLI@2
+    displayName: 'Restore dependencies'
+    inputs:
+      command: 'restore'
+      projects: '$(solution)'
 
-- task: DotNetCoreCLI@2
-  inputs:
-    command: 'publish'
-    publishWebProjects: false
-    projects: '$(apiProject)'
-    arguments: '--configuration $(buildConfiguration) --output $(outputDir)'
+  - task: DotNetCoreCLI@2
+    displayName: 'Build API project'
+    inputs:
+      command: 'build'
+      projects: '$(solution)'
+      arguments: '--configuration $(buildConfiguration) --no-restore'
 
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: '$(outputDir)'
-    ArtifactName: 'drop'
-    publishLocation: 'Container'
+  - task: DotNetCoreCLI@2
+    displayName: 'Publish build output'
+    inputs:
+      command: 'publish'
+      publishWebProjects: false
+      projects: '$(project)'
+      arguments: '--configuration $(buildConfiguration) --output $(publishDir)'
+      zipAfterPublish: true
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Upload artifact'
+    inputs:
+      PathtoPublish: '$(publishDir)'
+      ArtifactName: 'drop'
