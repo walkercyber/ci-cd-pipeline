@@ -1,9 +1,4 @@
 
-trigger:
-  branches:
-    include:
-      - master
-
 pr:
   branches:
     include:
@@ -15,6 +10,10 @@ resources:
       type: git
       name: Nordloco/NordloSolar
       ref: master
+      trigger:
+        branches:
+          include:
+            - master
 
 pool:
   vmImage: 'ubuntu-latest'
