@@ -1,0 +1,57 @@
+
+trigger:
+  branches:
+    include:
+      - master
+
+pr:
+  branches:
+    include:
+      - master
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+steps:
+  - checkout: none
+  - task: Checkout@1
+    displayName: 'Checkout NordloSolar.WebApi repo'
+    inputs:
+      repository: 'NORDLOCO/SolarAnalytics/NordloSolar'  
+      clean: true
+      persistCredentials: true
+      ref: master
+
+  - task: UseDotNet@2
+    displayName: 'Install .NET 8 SDK'
+    inputs:
+      packageType: 'sdk'
+      version: '8.0.x'
+
+  - script: dotnet restore NordloSolar.sln
+    displayName: 'Restore dependencies'
+
+  - script: dotnet build NordloSolar.sln --configuration $(buildConfiguration) --no-restore
+    displayName: 'Build solution'
+
+  # - script: dotnet test NordloSolar.sln --no-build --verbosity normal
+  #   displayName: 'Run unit tests'
+
+  - task: DotNetCoreCLI@2
+    displayName: 'Publish build output'
+    inputs:
+      command: 'publish'
+      publishWebProjects: false
+      projects: 'NordloSolar.WebApi/NordloSolar.WebApi.csproj'
+      arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+      zipAfterPublish: true
+
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Upload artifact'
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'drop'
