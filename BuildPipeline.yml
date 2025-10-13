@@ -1,17 +1,12 @@
 
-trigger:
-  branches:
-    include:
-      - master
-
 pr:
   branches:
     include:
       - master
-
+      
 resources:
   repositories:
-    - repository: WebApiRepo
+    - repository: NordloSolar
       type: git
       name: Nordloco/NordloSolar
       ref: master
@@ -25,7 +20,7 @@ variables:
 steps:
   - checkout: self
 
-  - checkout: WebApiRepo
+  - checkout: NordloSolar
     path: s/NordloSolar  
 
   - script: |
