@@ -1,3 +1,4 @@
+
 trigger:
   branches:
     include:
@@ -25,6 +26,11 @@ steps:
   - checkout: self
 
   - checkout: WebApiRepo
+
+  - script: |
+      echo "---- Listing files ----"
+      ls -R $(Build.SourcesDirectory)
+    displayName: 'List repo contents'
 
   - task: UseDotNet@2
     displayName: 'Install .NET 8 SDK'
