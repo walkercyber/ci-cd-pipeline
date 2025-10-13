@@ -27,7 +27,7 @@ variables:
 steps:
   - checkout: self
 
-  - checkout: WebApiRepo
+  - checkout: NordloSolar
     path: s/NordloSolar  
 
   - task: UseDotNet@2
