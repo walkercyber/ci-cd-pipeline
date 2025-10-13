@@ -6,7 +6,7 @@ pr:
 
 resources:
   repositories:
-    - repository: WebApiRepo
+    - repository: NordloSolar
       type: git
       name: Nordloco/NordloSolar
       ref: master
