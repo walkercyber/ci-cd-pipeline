@@ -12,7 +12,7 @@ resources:
   repositories:
     - repository: WebApiRepo
       type: git
-      name: SolarAnalytics/NordloSolar   
+      name: Nordloco/NordloSolar 
       ref: master
 
 pool:
