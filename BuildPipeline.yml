@@ -13,7 +13,7 @@ resources:
   repositories:
     - repository: WebApiRepo
       type: git
-      name: Nordloco/NordloSolar   
+      name: Nordloco/NordloSolar
       ref: master
 
 pool:
@@ -26,10 +26,11 @@ steps:
   - checkout: self
 
   - checkout: WebApiRepo
+    path: s/NordloSolar  
 
   - script: |
-      echo "---- Listing files in WebApiRepo ----"
-      ls -R $(Build.SourcesDirectory)/WebApiRepo
+      echo "---- Listing files ----"
+      ls -R $(Build.SourcesDirectory)
     displayName: 'List repo contents'
 
   - task: UseDotNet@2
@@ -38,13 +39,13 @@ steps:
       packageType: 'sdk'
       version: '8.0.x'
 
-  - script: dotnet restore $(Build.SourcesDirectory)/WebApiRepo/NordloSolar.sln
+  - script: dotnet restore $(Build.SourcesDirectory)/NordloSolar/NordloSolar.sln
     displayName: 'Restore dependencies'
 
-  - script: dotnet build $(Build.SourcesDirectory)/WebApiRepo/NordloSolar.sln --configuration $(buildConfiguration) --no-restore
+  - script: dotnet build $(Build.SourcesDirectory)/NordloSolar/NordloSolar.sln --configuration $(buildConfiguration) --no-restore
     displayName: 'Build API project'
 
-  # - script: dotnet test $(Build.SourcesDirectory)/WebApiRepo/NordloSolar.sln --no-build --verbosity normal
+  # - script: dotnet test $(Build.SourcesDirectory)/NordloSolar/NordloSolar.sln --no-build --verbosity normal
   #   displayName: 'Run unit tests'
 
   - task: DotNetCoreCLI@2
@@ -52,7 +53,7 @@ steps:
     inputs:
       command: 'publish'
       publishWebProjects: false
-      projects: '$(Build.SourcesDirectory)/WebApiRepo/NordloSolar.WebApi/NordloSolar.WebApi.csproj'
+      projects: '$(Build.SourcesDirectory)/NordloSolar/NordloSolar.WebApi/NordloSolar.WebApi.csproj'
       arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
       zipAfterPublish: true
 
