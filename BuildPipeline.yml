@@ -1,9 +1,4 @@
 
-pr:
-  branches:
-    include:
-      - master
-      
 resources:
   repositories:
     - repository: NordloSolar
